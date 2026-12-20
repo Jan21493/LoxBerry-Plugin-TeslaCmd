@@ -30,6 +30,10 @@ You can provide tokens for your Tesla account and all devices that are linked to
 ### Local BLE scan
 Instead of using your Tesla account, you can scan for vehicles nearby, select your vehicle, enter the VIN, and set a nickname.
 
+## Automatic token renewal
+
+Without any activity the Tesla access token expires after 8 hours. Enable **Renew token automatically** in the settings (Vehicle Command API settings) and set the check interval (default 60 minutes). A cron job (`cron.05min`) then runs `tokenrenew.php`, which refreshes the token before it expires. Only the Tesla login server is contacted; the vehicle is never woken up. The option is off by default, so a polling via Loxone (e.g. `send.php?action=product_list`) is no longer necessary when it is enabled.
+
 ## Install keys
 You need to generate a key pair with a public and a private and install the public key in your vehicle before you are able to communicate with it via BLE. The private key is used by the command line utility 'tesla-control' to sign the command and the public key is used by the car to verify that the command is legitimate. One private key is stored for each car. The keys can be generated via settings page of the plugin.
 

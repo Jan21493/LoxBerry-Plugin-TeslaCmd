@@ -1408,6 +1408,8 @@ function read_api_data()
     	$apidata->ble_retries = 1;
     	$apidata->bt_impl = "goble";
     	$apidata->bt_adapter = "default";
+    	$apidata->token_poll = 0;
+    	$apidata->token_poll_interval = 60;
 	} else {
     	LOGDEB("read_api_data: Reading content from API file: ".APIFILE);
     	$apidata = json_decode(file_get_contents(APIFILE));
@@ -1438,6 +1440,12 @@ function read_api_data()
 		$apidata->bt_adapter = trim($apidata->bt_adapter);
 		if (!in_array($apidata->bt_adapter, ["default", "usb", "serial"], true))
 			$apidata->bt_adapter = "default";
+		// automatic token renewal (off by default, interval in minutes)
+		$apidata->token_poll = (isset($apidata->token_poll) && $apidata->token_poll) ? 1 : 0;
+		if (isset($apidata->token_poll_interval) && is_numeric($apidata->token_poll_interval))
+			$apidata->token_poll_interval = max(5, min(240, (int)$apidata->token_poll_interval));
+		else
+			$apidata->token_poll_interval = 60;
 
 		LOGDEB("read_api_data: command timeout: ".$apidata->command_timeout);
 		LOGDEB("read_api_data: connect timeout: ".$apidata->connect_timeout);
@@ -1445,6 +1453,7 @@ function read_api_data()
 		LOGDEB("read_api_data: debug option: ".$apidata->tesla_debug);
 		LOGDEB("read_api_data: retries: ".$apidata->ble_retries);
 		LOGDEB("read_api_data: bluetooth adapter: ".$apidata->bt_adapter);
+		LOGDEB("read_api_data: automatic token renewal: ".$apidata->token_poll." (every ".$apidata->token_poll_interval." min)");
 	}
 	// calculate total timeout for Linux 'timeout' command (connect + command + 3 seconds buffer)
 	$linux_process_timeout = (int)$apidata->connect_timeout + (int)$apidata->command_timeout + 3;

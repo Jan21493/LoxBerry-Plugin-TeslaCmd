@@ -1,0 +1,4 @@
+#!/bin/bash
+# Automatic Tesla token renewal (checks its own on/off setting and interval)
+/usr/bin/php REPLACELBPHTMLAUTHDIR/tokenrenew.php >/dev/null 2>&1
+exit 0

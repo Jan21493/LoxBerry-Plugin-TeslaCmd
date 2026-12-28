@@ -292,6 +292,8 @@ if (isset($_GET['delete_token'])) {
     $apidata->ble_retries = 1;
     $apidata->bt_impl = "goble";
     $apidata->bt_adapter = "default";
+    $apidata->token_poll = 0;
+    $apidata->token_poll_interval = 60;
     foreach ($_POST as $index => $entry) {
         if ($index == "command_timeout")  {
             $apidata->command_timeout = $entry;
@@ -305,6 +307,10 @@ if (isset($_GET['delete_token'])) {
             $apidata->bt_impl = $entry;
         } elseif ($index == "bt_adapter")  {
             $apidata->bt_adapter = $entry;
+        } elseif ($index == "token_poll")  {
+            $apidata->token_poll = (int)($entry == "on");
+        } elseif ($index == "token_poll_interval")  {
+            $apidata->token_poll_interval = max(5, min(240, (int)$entry));
         } 
     }
     write_api_data($apidata);
@@ -628,6 +634,8 @@ a command-line interface for sending commands to Tesla vehicles either via Bluet
         $bleRetries = isset($apidata->ble_retries) ? (int)$apidata->ble_retries : 1;
         $btImpl = isset($apidata->bt_impl) ? $apidata->bt_impl : "goble";
         $btAdapter = isset($apidata->bt_adapter) ? $apidata->bt_adapter : "default";
+        $tokenPoll = isset($apidata->token_poll) ? (int)$apidata->token_poll : 0;
+        $tokenPollInterval = isset($apidata->token_poll_interval) ? (int)$apidata->token_poll_interval : 60;
         $detectedBluetoothAdapters = get_detected_bluetooth_adapters();
         $bluetoothAdapters = get_bluetooth_adapters($detectedBluetoothAdapters);
     ?>
@@ -676,6 +684,30 @@ a command-line interface for sending commands to Tesla vehicles either via Bluet
             </td>
             <td colspan=4>
             <input type="checkbox" data-role="flipswitch" name="tesla_debug" id="tesla_debug" data-on-text="On" data-off-text="Off" data-wrapper-class="custom-label-flipswitch" <?php if ($teslaDebug === 1) echo 'checked="checked"'; ?>>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <label for="token_poll"><strong>Renew token automatically</strong><br>
+                <span class="hint">The plugin renews the Tesla access token itself, so no polling via Loxone is needed. Only the Tesla login server is contacted; the vehicle is not woken up. (default Off).</span></label>
+            </td>
+            <td colspan=4>
+            <input type="checkbox" data-role="flipswitch" name="token_poll" id="token_poll" data-on-text="On" data-off-text="Off" data-wrapper-class="custom-label-flipswitch" <?php if ($tokenPoll === 1) echo 'checked="checked"'; ?>>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <label for="token_poll_interval"><strong>Token check interval</strong><br>
+                <span class="hint">How often the token is checked, in minutes (5 - 240, default 60). The token is only renewed when it is about to expire.</span></label>
+            </td>
+            <td colspan=4>
+                <input
+                    type="number"
+                    min="5" max="240"
+                    id="token_poll_interval"
+                    name="token_poll_interval"
+                    data-mini="true"
+                    value="<?=$tokenPollInterval; ?>">
             </td>
         </tr>
         <tr>
